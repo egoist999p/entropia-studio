@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Entropia Студіо</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<style>
+  :root {
+    --bg: #0c0c0e;
+    --card: #17171a;
+    --card-2: #1f1f24;
+    --border: #2c2c33;
+    --accent: #ff6b00;
+    --accent-hover: #ff8533;
+    --text: #f5f5f7;
+    --muted: #9e9ea7;
+    --ok: #22c55e;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+  }
+  body.theme-orange {
+    --bg: #ff6b00;
+    --card: #18181b;
+    --card-2: #232329;
+    --border: #3a3a42;
+    --accent: #ff8c33;
+    --accent-hover: #ffa35c;
+    --text: #ffffff;
+    --muted: #d1d1d6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    background: #111114; border-bottom: 1px solid var(--border);
+    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: sticky; top: 0; z-index: 20;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+  .brand-logo {
+    width: 34px; height: 34px; border-radius: 8px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center; color: #0c0c0e; font-weight: 900; font-size: 18px;
+  }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .badge-online {
+    font-size: 12px; padding: 4px 10px; border-radius: 999px;
+    background: rgba(34,197,94,0.15); color: var(--ok); border: 1px solid rgba(34,197,94,0.35);
+  }
+  .btn {
+    background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+    padding: 8px 13px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.15s;
+  }
+  .btn:hover { border-color: var(--accent); }
+  .btn-primary { background: var(--accent); color: #0c0c0e; border-color: var(--accent); }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-danger { background: rgba(239,68,68,0.15); color: var(--danger); border-color: rgba(239,68,68,0.35); }
+  .btn-sm { padding: 5px 10px; font-size: 12px; }
+  nav {
+    display: flex; gap: 6px; padding: 10px 18px; background: #141417; border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .nav-tab {
+    padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
+    color: var(--muted); background: transparent; border: 1px solid transparent; white-space: nowrap;
+  }
+  .nav-tab.active { color: #0c0c0e; background: var(--accent); }
+  main { flex: 1; padding: 18px; max-width: 1220px; width: 100%; margin: 0 auto; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+  }
+  .tile {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    cursor: pointer; transition: 0.15s; display: flex; flex-direction: column; gap: 6px;
+  }
+  .tile:hover { border-color: var(--accent); transform: translateY(-1px); }
+  .tile-title { font-size: 15px; font-weight: 700; color: var(--text); }
+  .tile-sub { font-size: 12px; color: var(--muted); }
+  .tile-accent { border-color: var(--accent); background: linear-gradient(135deg, rgba(255,107,0,0.18), var(--card)); }
+  .kpi { font-size: 26px; font-weight: 800; color: var(--accent); }
+  .search-bar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  input, select {
+    background: #101013; color: var(--text); border: 1px solid var(--border);
+    padding: 9px 12px; border-radius: 8px; font-size: 14px; outline: none;
+  }
+  input:focus, select:focus { border-color: var(--accent); }
+  .search-bar input { flex: 1; min-width: 220px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+  .status-pill {
+    padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; display: inline-block;
+  }
+  .status-ok { background: rgba(34,197,94,0.18); color: var(--ok); }
+  .status-warn { background: rgba(245,158,11,0.18); color: var(--warn); }
+  .status-danger { background: rgba(239,68,68,0.18); color: var(--danger); }
+  .section-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .field label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .field input, .field select { width: 100%; }
+  .table-wrap { overflow-x: auto; }
+  .muted { color: var(--muted); font-size: 12px; }
+  .bom-box {
+    background: #121215; border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin: 12px 0;
+  }
+  .bom-header {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;
+  }
+  .bom-row {
+    display: grid; grid-template-columns: 2.4fr 1fr 1fr 1fr auto; gap: 8px; align-items: center; margin-bottom: 8px;
+  }
+  .bom-row input, .bom-row select { padding: 7px 9px; font-size: 13px; width: 100%; }
+  .bom-summary {
+    display: flex; gap: 16px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border); font-size: 13px;
+  }
+  .bom-summary b { color: var(--accent); }
+  @media (max-width: 720px) {
+    .bom-row { grid-template-columns: 1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">E</div>
+    <span>Entropia <span style="color:var(--accent)">Студіо</span></span>
+  </div>
+  <div class="header-actions">
+    <span class="badge-online" id="connStatus">Google Sync підключено</span>
+    <button class="btn btn-sm" onclick="toggleLang()" id="langBtn">UA</button>
+    <button class="btn btn-sm" onclick="toggleTheme()">Тема</button>
+  </div>
+</header>
+
+<nav>
+  <button class="nav-tab active" data-screen="home" onclick="showScreen('home')">Головна</button>
+  <button class="nav-tab" data-screen="passports" onclick="showScreen('passports')">Паспорти моделей</button>
+  <button class="nav-tab" data-screen="materials" onclick="showScreen('materials')">Собівартість і матеріали</button>
+  <button class="nav-tab" data-screen="tasks3d" onclick="showScreen('tasks3d')">3D-ділянка і задачі</button>
+  <button class="nav-tab" data-screen="settings" onclick="showScreen('settings')">Налаштування</button>
+</nav>
+
+<main>
+  <!-- 1. HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="search-bar">
+      <input type="text" id="globalSearch" placeholder="Пошук за АРТ, назвою, розділом..." oninput="renderAll()">
+      <button class="btn btn-primary" onclick="openNewPassportModal()">+ Новий паспорт</button>
+      <button class="btn" onclick="showScreen('materials')">+ Матеріал</button>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:16px;">
+      <div class="card">
+        <div class="muted">Паспортів моделей</div>
+        <div class="kpi" id="kpiModels">0</div>
+      </div>
+      <div class="card">
+        <div class="muted">Позицій матеріалів</div>
+        <div class="kpi" id="kpiMats">0</div>
+      </div>
+      <div class="card">
+        <div class="muted">Активних 3D-задач</div>
+        <div class="kpi" id="kpi3d">0</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="tile tile-accent" onclick="showScreen('passports')">
+        <div class="tile-title">Паспорти моделей</div>
+        <div class="tile-sub">Склад матеріалів (шт, м², см², мл, г), роботи, роздріб, опт і маржа</div>
+      </div>
+      <div class="tile" onclick="showScreen('materials')">
+        <div class="tile-title">Склад матеріалів і фурнітури</div>
+        <div class="tile-sub">Ціни за одиницю (м², шт, мл, г), постачальники та мін. залишок</div>
+      </div>
+      <div class="tile" onclick="showScreen('tasks3d')">
+        <div class="tile-title">3D-ділянка і задачі</div>
+        <div class="tile-sub">Черга друку для 3D-майстра, статуси готовності та ціна за грам</div>
+      </div>
+      <div class="tile" onclick="showScreen('settings')">
+        <div class="tile-title">Налаштування і синхронізація</div>
+        <div class="tile-sub">Курси USD/EUR, ставки робіт, Telegram ID та URL Google Apps Script</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. PASSPORTS -->
+  <section id="screen-passports" class="screen">
+    <div class="section-title">
+      <span>Паспорти моделей</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm" onclick="exportCSV('models')">Експорт CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="openNewPassportModal()">+ Додати модель</button>
+      </div>
+    </div>
+
+    <div id="passportForm" class="card" style="display:none;margin-bottom:14px;">
+      <div class="form-row">
+        <div class="field"><label>АРТ (SKU)</label><input id="mSku" placeholder="1001"></div>
+        <div class="field"><label>Назва моделі</label><input id="mName" placeholder="Новорічне серце"></div>
+        <div class="field"><label>Категорія</label><input id="mCat" placeholder="Раскраска"></div>
+        <div class="field"><label>Роботи (UAH)</label><input id="mCostWork" type="number" step="0.01" value="0" oninput="recalcDraftBOM()"></div>
+        <div class="field"><label>Роздріб (UAH)</label><input id="mRetail" type="number" step="0.01" value="0" oninput="recalcDraftBOM()"></div>
+        <div class="field"><label>Опт (UAH)</label><input id="mWholesale" type="number" step="0.01" value="0"></div>
+        <div class="field"><label>Опт від (шт)</label><input id="mMinQty" type="number" value="20"></div>
+        <div class="field"><label>Залишок готових (шт)</label><input id="mStock" type="number" value="0"></div>
+      </div>
+
+      <div class="bom-box">
+        <div class="bom-header">
+          <div>
+            <b>Склад моделі (матеріали, площа, мл, г, шт)</b>
+            <div class="muted">Виберіть матеріал з бази, вкажіть кількість або площу — вартість порахується сама</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" type="button" onclick="addBomRow()">+ Додати матеріал</button>
+          </div>
+        </div>
+        <div id="bomRows"></div>
+        <div class="bom-summary">
+          <span>Матеріали: <b id="draftCostMat">0.00 UAH</b></span>
+          <span>3D-частина: <b id="draftCost3d">0.00 UAH</b></span>
+          <span>Роботи: <b id="draftCostWork">0.00 UAH</b></span>
+          <span>Собівартість разом: <b id="draftCostTotal">0.00 UAH</b></span>
+          <span>Маржа роздріб: <b id="draftMargin">0.0%</b></span>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="savePassport()">Зберегти паспорт</button>
+        <button class="btn" onclick="closePassportForm()">Скасувати</button>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>АРТ</th>
+            <th>Назва та склад</th>
+            <th>Собівартість</th>
+            <th>Роздріб (UAH / USD)</th>
+            <th>Маржа</th>
+            <th>Опт</th>
+            <th>Готово (шт)</th>
+            <th>Дії</th>
+          </tr>
+        </thead>
+        <tbody id="modelsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 3. MATERIALS -->
+  <section id="screen-materials" class="screen">
+    <div class="section-title">
+      <span>Собівартість і матеріали</span>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-sm" onclick="exportCSV('materials')">Експорт CSV</button>
+        <button class="btn btn-primary btn-sm" onclick="toggleForm('matForm')">+ Додати матеріал</button>
+      </div>
+    </div>
+
+    <div id="matForm" class="card" style="display:none;margin-bottom:14px;">
+      <div class="form-row">
+        <div class="field"><label>АРТ</label><input id="matSku" placeholder="FAN-4MM"></div>
+        <div class="field"><label>Категорія</label><input id="matCat" placeholder="Фанера"></div>
+        <div class="field"><label>Назва</label><input id="matName" placeholder="Фанера ФК 4 мм"></div>
+        <div class="field">
+          <label>Од. виміру</label>
+          <select id="matUnit">
+            <option value="м²">м² (площа)</option>
+            <option value="см²">см² (площа)</option>
+            <option value="шт">шт (кількість)</option>
+            <option value="мл">мл (рідина/фарба/лак)</option>
+            <option value="г">г (3D-пластик/смола)</option>
+            <option value="м">м (довжина)</option>
+          </select>
+        </div>
+        <div class="field"><label>Ціна за 1 од. (UAH)</label><input id="matPrice" type="number" step="0.01" value="0"></div>
+        <div class="field"><label>Постачальник</label><input id="matSupplier" placeholder="Постачальник А"></div>
+        <div class="field"><label>Залишок</label><input id="matStock" type="number" step="0.01" value="0"></div>
+        <div class="field"><label>Мін. залишок</label><input id="matMin" type="number" step="0.01" value="10"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="saveMaterial()">Зберегти матеріал</button>
+        <button class="btn" onclick="toggleForm('matForm')">Скасувати</button>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>АРТ</th>
+            <th>Категорія</th>
+            <th>Назва</th>
+            <th>Ціна (UAH)</th>
+            <th>Залишок / Мін</th>
+            <th>Постачальник</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="matsTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 4. 3D TASKS -->
+  <section id="screen-tasks3d" class="screen">
+    <div class="section-title">
+      <span>3D-ділянка і задачі</span>
+      <button class="btn btn-primary btn-sm" onclick="toggleForm('taskForm')">+ Нова задача на друк</button>
+    </div>
+
+    <div id="taskForm" class="card" style="display:none;margin-bottom:14px;">
+      <div class="form-row">
+        <div class="field"><label>АРТ моделі</label><input id="tSku" placeholder="ENT-BR-001"></div>
+        <div class="field"><label>Деталь / опис</label><input id="tPart" placeholder="3D-вставка (PLA)"></div>
+        <div class="field"><label>Кількість (шт)</label><input id="tQty" type="number" value="20"></div>
+        <div class="field"><label>Вага 1 шт (г)</label><input id="tWeight" type="number" step="0.1" value="8"></div>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-primary" onclick="saveTask()">Створити задачу</button>
+        <button class="btn" onclick="toggleForm('taskForm')">Скасувати</button>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>АРТ</th>
+            <th>Деталь</th>
+            <th>К-сть</th>
+            <th>Вага (г/шт)</th>
+            <th>Статус</th>
+            <th>Дія</th>
+          </tr>
+        </thead>
+        <tbody id="tasksTable"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. SETTINGS -->
+  <section id="screen-settings" class="screen">
+    <div class="section-title"><span>Налаштування Entropia Студіо</span></div>
+    <div class="card">
+      <div class="form-row">
+        <div class="field"><label>Курс USD (UAH)</label><input id="setUsd" type="number" step="0.01"></div>
+        <div class="field"><label>Курс EUR (UAH)</label><input id="setEur" type="number" step="0.01"></div>
+        <div class="field"><label>Ставка гравера (UAH/год)</label><input id="setLaser" type="number"></div>
+        <div class="field"><label>Ставка 3D (UAH/год)</label><input id="set3d" type="number"></div>
+        <div class="field"><label>Ручна робота (UAH/год)</label><input id="setHand" type="number"></div>
+        <div class="field"><label>Telegram ID (Адмін)</label><input id="setTgAdmin"></div>
+        <div class="field"><label>Telegram ID (3D-майстер)</label><input id="setTg3d"></div>
+      </div>
+      <div class="field" style="margin-bottom:12px;">
+        <label>URL Google Apps Script (.../exec) для синхронізації з Entropia_Base</label>
+        <input id="setApiUrl" placeholder="https://script.google.com/macros/s/.../exec">
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveSettings()">Зберегти налаштування</button>
+        <button class="btn" onclick="syncFromGoogle()">Завантажити з Google Таблиці</button>
+        <button class="btn" onclick="exportBackupJSON()">Завантажити резервну копію JSON</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbyWwAA3xnnXso00AuckNYlK07wWhI1WdvSq7ugTPuTIKH7ssXQqh88XaxL85w1XrucRwg/exec';
+
+const DEFAULT_DB = {
+  lang: 'ua',
+  theme: 'black',
+  settings: {
+    rate_usd: 41.5,
+    rate_eur: 44.8,
+    cost_laser_hour: 120,
+    cost_3d_hour: 80,
+    cost_hand_hour: 200,
+    tg_admin_chat_id: '1989173771',
+    tg_3d_chat_id: '1375315056',
+    api_url: DEFAULT_API_URL
+  },
+  models: [
+    {
+      sku: 'ENT-BR-001',
+      name: 'Брелок "Харків"',
+      category: 'Брелоки (Комбо)',
+      cost_mat: 4.62,
+      cost_3d: 17.60,
+      cost_work: 28.00,
+      price_retail: 220,
+      price_wholesale: 145,
+      wholesale_min: 20,
+      stock_ready: 15,
+      bom: [
+        { mat_sku: 'FAN-4MM', qty: 0.004, unit: 'м²' },
+        { mat_sku: 'FUR-K25', qty: 1, unit: 'шт' },
+        { mat_sku: '3D-PLA-BLK', qty: 8, unit: 'г' }
+      ]
+    }
+  ],
+  materials: [
+    { sku: 'FAN-4MM', category: 'Фанера', name: 'Фанера ФК 4 мм', unit: 'м²', price_uah: 280, supplier: 'Постачальник А', stock_qty: 12.5, min_qty: 3 },
+    { sku: 'FUR-K25', category: 'Фурнітура', name: 'Кільце для брелока 25мм', unit: 'шт', price_uah: 3.5, supplier: 'Постачальник Б', stock_qty: 450, min_qty: 100 },
+    { sku: '3D-PLA-BLK', category: '3D-деталі', name: '3D-друк PLA (ціна 3D-майстра)', unit: 'г', price_uah: 2.2, supplier: '3D-майстер', stock_qty: 1000, min_qty: 200 },
+    { sku: 'LAK-ACR', category: 'Покриття', name: 'Лак акриловий', unit: 'мл', price_uah: 0.85, supplier: 'Епіцентр', stock_qty: 500, min_qty: 100 }
+  ],
+  tasks3d: [
+    { id: 'T-001', sku: 'ENT-BR-001', part: '3D-вставка (PLA)', qty: 20, weight: 8, status: 'Готово' }
+  ]
+};
+
+let db = JSON.parse(localStorage.getItem('entropia_db_v3') || 'null') || JSON.parse(localStorage.getItem('entropia_db_v2') || 'null') || JSON.parse(localStorage.getItem('entropia_db_v1') || 'null') || DEFAULT_DB;
+if (!db.settings) db.settings = DEFAULT_DB.settings;
+if (!db.settings.api_url) db.settings.api_url = DEFAULT_API_URL;
+
+let draftBom = [];
+let editingModelIdx = -1;
+
+function persist() {
+  localStorage.setItem('entropia_db_v3', JSON.stringify(db));
+  renderAll();
+}
+
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.screen === name));
+}
+
+function toggleForm(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+function openNewPassportModal() {
+  editingModelIdx = -1;
+  document.getElementById('mSku').value = '';
+  document.getElementById('mName').value = '';
+  document.getElementById('mCat').value = '';
+  document.getElementById('mCostWork').value = 0;
+  document.getElementById('mRetail').value = 0;
+  document.getElementById('mWholesale').value = 0;
+  document.getElementById('mMinQty').value = 20;
+  document.getElementById('mStock').value = 0;
+  draftBom = db.materials.length ? [{ mat_sku: db.materials[0].sku, qty: 1, unit: db.materials[0].unit }] : [];
+  showScreen('passports');
+  document.getElementById('passportForm').style.display = 'block';
+  renderBomRows();
+}
+
+function editPassport(idx) {
+  const m = db.models[idx];
+  editingModelIdx = idx;
+  document.getElementById('mSku').value = m.sku || '';
+  document.getElementById('mName').value = m.name || '';
+  document.getElementById('mCat').value = m.category || '';
+  document.getElementById('mCostWork').value = m.cost_work || 0;
+  document.getElementById('mRetail').value = m.price_retail || 0;
+  document.getElementById('mWholesale').value = m.price_wholesale || 0;
+  document.getElementById('mMinQty').value = m.wholesale_min || 20;
+  document.getElementById('mStock').value = m.stock_ready || 0;
+  draftBom = (m.bom && m.bom.length) ? JSON.parse(JSON.stringify(m.bom)) : [];
+  showScreen('passports');
+  document.getElementById('passportForm').style.display = 'block';
+  renderBomRows();
+}
+
+function closePassportForm() {
+  document.getElementById('passportForm').style.display = 'none';
+  editingModelIdx = -1;
+}
+
+function addBomRow() {
+  if (!db.materials.length) return alert('Спочатку додайте хоча б один матеріал у розділі "Собівартість і матеріали".');
+  draftBom.push({ mat_sku: db.materials[0].sku, qty: 1, unit: db.materials[0].unit });
+  renderBomRows();
+}
+
+function removeBomRow(i) {
+  draftBom.splice(i, 1);
+  renderBomRows();
+}
+
+function getMatBySku(sku) {
+  return db.materials.find(m => m.sku === sku);
+}
+
+function calcBomLineCost(row) {
+  const mat = getMatBySku(row.mat_sku);
+  if (!mat) return 0;
+  let qty = Number(row.qty) || 0;
+  if (mat.unit === 'м²' && row.unit === 'см²') qty = qty / 10000;
+  if (mat.unit === 'см²' && row.unit === 'м²') qty = qty * 10000;
+  return qty * Number(mat.price_uah || 0);
+}
+
+function renderBomRows() {
+  const box = document.getElementById('bomRows');
+  if (!draftBom.length) {
+    box.innerHTML = '<div class="muted" style="margin-bottom:8px;">Поки що немає доданих матеріалів. Натисніть «+ Додати матеріал».</div>';
+    recalcDraftBOM();
+    return;
+  }
+  box.innerHTML = draftBom.map((row, i) => {
+    const mat = getMatBySku(row.mat_sku);
+    const options = db.materials.map(m => `<option value="${m.sku}" ${m.sku === row.mat_sku ? 'selected' : ''}>${m.name} (${m.price_uah} UAH/${m.unit})</option>`).join('');
+    const unitOptions = ['шт', 'м²', 'см²', 'мл', 'г', 'м'].map(u => `<option value="${u}" ${u === (row.unit || (mat && mat.unit)) ? 'selected' : ''}>${u}</option>`).join('');
+    const lineCost = calcBomLineCost(row).toFixed(2);
+    return `<div class="bom-row">
+      <select onchange="draftBom[${i}].mat_sku=this.value; const m=getMatBySku(this.value); if(m) draftBom[${i}].unit=m.unit; renderBomRows();">${options}</select>
+      <input type="number" step="any" value="${row.qty}" placeholder="К-сть / площа" oninput="draftBom[${i}].qty=parseFloat(this.value)||0; recalcDraftBOM();">
+      <select onchange="draftBom[${i}].unit=this.value; recalcDraftBOM();">${unitOptions}</select>
+      <div style="font-size:13px;font-weight:700;color:var(--accent);" id="bomCost-${i}">${lineCost} UAH</div>
+      <button class="btn btn-sm btn-danger" type="button" onclick="removeBomRow(${i})">✕</button>
+    </div>`;
+  }).join('');
+  recalcDraftBOM();
+}
+
+function recalcDraftBOM() {
+  let costMat = 0;
+  let cost3d = 0;
+  draftBom.forEach((row, i) => {
+    const mat = getMatBySku(row.mat_sku);
+    const c = calcBomLineCost(row);
+    const cell = document.getElementById('bomCost-' + i);
+    if (cell) cell.textContent = c.toFixed(2) + ' UAH';
+    if (mat && (mat.category === '3D-деталі' || mat.unit === 'г')) cost3d += c;
+    else costMat += c;
+  });
+  const costWork = Number(document.getElementById('mCostWork').value) || 0;
+  const total = costMat + cost3d + costWork;
+  const retail = Number(document.getElementById('mRetail').value) || 0;
+  const margin = retail > 0 ? (((retail - total) / retail) * 100).toFixed(1) : '0.0';
+
+  document.getElementById('draftCostMat').textContent = costMat.toFixed(2) + ' UAH';
+  document.getElementById('draftCost3d').textContent = cost3d.toFixed(2) + ' UAH';
+  document.getElementById('draftCostWork').textContent = costWork.toFixed(2) + ' UAH';
+  document.getElementById('draftCostTotal').textContent = total.toFixed(2) + ' UAH';
+  document.getElementById('draftMargin').textContent = margin + '%';
+}
+
+function toggleTheme() {
+  db.theme = db.theme === 'black' ? 'orange' : 'black';
+  persist();
+}
+
+function toggleLang() {
+  db.lang = db.lang === 'ua' ? 'ru' : 'ua';
+  persist();
+}
+
+function renderAll() {
+  document.body.classList.toggle('theme-orange', db.theme === 'orange');
+  document.getElementById('langBtn').textContent = db.lang.toUpperCase();
+
+  document.getElementById('kpiModels').textContent = db.models.length;
+  document.getElementById('kpiMats').textContent = db.materials.length;
+  document.getElementById('kpi3d').textContent = db.tasks3d.filter(t => t.status !== 'Готово').length;
+
+  const usd = Number(db.settings.rate_usd) || 41.5;
+  const q = (document.getElementById('globalSearch').value || '').toLowerCase();
+
+  const mBody = document.getElementById('modelsTable');
+  mBody.innerHTML = db.models
+    .filter(m => !q || (m.sku + ' ' + m.name + ' ' + m.category).toLowerCase().includes(q))
+    .map((m, idx) => {
+      const total = Number(m.cost_mat) + Number(m.cost_3d) + Number(m.cost_work);
+      const retailUsd = m.price_retail ? (m.price_retail / usd).toFixed(2) : '0.00';
+      const margin = m.price_retail > 0 ? (((m.price_retail - total) / m.price_retail) * 100).toFixed(1) : '0.0';
+      const bomDesc = (m.bom || []).map(b => {
+        const mat = getMatBySku(b.mat_sku);
+        return (mat ? mat.name : b.mat_sku) + ' — ' + b.qty + ' ' + b.unit;
+      }).join(', ');
+      return `<tr>
+        <td><b>${m.sku}</b></td>
+        <td><b>${m.name}</b><div class="muted">${m.category || ''}</div>${bomDesc ? `<div class="muted" style="margin-top:3px;">Склад: ${bomDesc}</div>` : ''}</td>
+        <td>${total.toFixed(2)} UAH</td>
+        <td><b>${m.price_retail} UAH</b> <span class="muted">($${retailUsd})</span></td>
+        <td><span class="status-pill status-ok">${margin}%</span></td>
+        <td>${m.price_wholesale} UAH <span class="muted">(від ${m.wholesale_min})</span></td>
+        <td><b>${m.stock_ready}</b></td>
+        <td style="white-space:nowrap;">
+          <button class="btn btn-sm" onclick="editPassport(${idx})">Склад</button>
+          <button class="btn btn-sm" onclick="adjustStock(${idx}, 1)">+1</button>
+          <button class="btn btn-sm" onclick="adjustStock(${idx}, -1)">-1</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+  const matBody = document.getElementById('matsTable');
+  matBody.innerHTML = db.materials
+    .filter(m => !q || (m.sku + ' ' + m.name + ' ' + m.category + ' ' + m.supplier).toLowerCase().includes(q))
+    .map(m => {
+      const low = Number(m.stock_qty) <= Number(m.min_qty);
+      return `<tr>
+        <td><b>${m.sku}</b></td>
+        <td>${m.category}</td>
+        <td>${m.name}</td>
+        <td>${Number(m.price_uah).toFixed(2)} / ${m.unit}</td>
+        <td>${m.stock_qty} / ${m.min_qty}</td>
+        <td>${m.supplier}</td>
+        <td><span class="status-pill ${low ? 'status-danger' : 'status-ok'}">${low ? 'Мало!' : 'OK'}</span></td>
+      </tr>`;
+    }).join('');
+
+  const tBody = document.getElementById('tasksTable');
+  tBody.innerHTML = db.tasks3d.map((t, idx) => {
+    const done = t.status === 'Готово';
+    return `<tr>
+      <td><b>${t.id}</b></td>
+      <td>${t.sku}</td>
+      <td>${t.part}</td>
+      <td>${t.qty} шт</td>
+      <td>${t.weight} г</td>
+      <td><span class="status-pill ${done ? 'status-ok' : 'status-warn'}">${t.status}</span></td>
+      <td>${done ? '<span class="muted">Виконано</span>' : `<button class="btn btn-primary btn-sm" onclick="markTaskDone(${idx})">Готово</button>`}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('setUsd').value = db.settings.rate_usd;
+  document.getElementById('setEur').value = db.settings.rate_eur;
+  document.getElementById('setLaser').value = db.settings.cost_laser_hour;
+  document.getElementById('set3d').value = db.settings.cost_3d_hour;
+  document.getElementById('setHand').value = db.settings.cost_hand_hour;
+  document.getElementById('setTgAdmin').value = db.settings.tg_admin_chat_id;
+  document.getElementById('setTg3d').value = db.settings.tg_3d_chat_id;
+  document.getElementById('setApiUrl').value = db.settings.api_url || '';
+
+  document.getElementById('connStatus').textContent = db.settings.api_url ? 'Google Sync URL підключено' : 'Локальна база';
+}
+
+function adjustStock(idx, delta) {
+  db.models[idx].stock_ready = Math.max(0, Number(db.models[idx].stock_ready) + delta);
+  persist();
+}
+
+function savePassport() {
+  const sku = document.getElementById('mSku').value.trim();
+  const name = document.getElementById('mName').value.trim();
+  if (!sku || !name) return alert('Вкажіть АРТ і назву моделі');
+
+  let costMat = 0;
+  let cost3d = 0;
+  draftBom.forEach(row => {
+    const mat = getMatBySku(row.mat_sku);
+    const c = calcBomLineCost(row);
+    if (mat && (mat.category === '3D-деталі' || mat.unit === 'г')) cost3d += c;
+    else costMat += c;
+  });
+
+  const modelObj = {
+    sku,
+    name,
+    category: document.getElementById('mCat').value.trim() || 'Інше',
+    cost_mat: Number(costMat.toFixed(2)),
+    cost_3d: Number(cost3d.toFixed(2)),
+    cost_work: Number(document.getElementById('mCostWork').value) || 0,
+    price_retail: Number(document.getElementById('mRetail').value) || 0,
+    price_wholesale: Number(document.getElementById('mWholesale').value) || 0,
+    wholesale_min: Number(document.getElementById('mMinQty').value) || 20,
+    stock_ready: Number(document.getElementById('mStock').value) || 0,
+    bom: JSON.parse(JSON.stringify(draftBom))
+  };
+
+  if (editingModelIdx >= 0) db.models[editingModelIdx] = modelObj;
+  else db.models.unshift(modelObj);
+
+  closePassportForm();
+  persist();
+}
+
+function saveMaterial() {
+  const sku = document.getElementById('matSku').value.trim();
+  const name = document.getElementById('matName').value.trim();
+  if (!sku || !name) return alert('Вкажіть АРТ і назву матеріалу');
+  db.materials.unshift({
+    sku,
+    category: document.getElementById('matCat').value.trim() || 'Матеріали',
+    name,
+    unit: document.getElementById('matUnit').value,
+    price_uah: Number(document.getElementById('matPrice').value) || 0,
+    supplier: document.getElementById('matSupplier').value.trim() || '',
+    stock_qty: Number(document.getElementById('matStock').value) || 0,
+    min_qty: Number(document.getElementById('matMin').value) || 0
+  });
+  toggleForm('matForm');
+  persist();
+}
+
+function saveTask() {
+  const sku = document.getElementById('tSku').value.trim();
+  const part = document.getElementById('tPart').value.trim();
+  if (!sku || !part) return alert('Вкажіть АРТ і назву деталі');
+  const nextId = 'T-' + String(db.tasks3d.length + 1).padStart(3, '0');
+  db.tasks3d.unshift({
+    id: nextId,
+    sku,
+    part,
+    qty: Number(document.getElementById('tQty').value) || 1,
+    weight: Number(document.getElementById('tWeight').value) || 0,
+    status: 'В роботі'
+  });
+  toggleForm('taskForm');
+  persist();
+}
+
+function markTaskDone(idx) {
+  db.tasks3d[idx].status = 'Готово';
+  persist();
+}
+
+function saveSettings() {
+  db.settings.rate_usd = Number(document.getElementById('setUsd').value) || 41.5;
+  db.settings.rate_eur = Number(document.getElementById('setEur').value) || 44.8;
+  db.settings.cost_laser_hour = Number(document.getElementById('setLaser').value) || 120;
+  db.settings.cost_3d_hour = Number(document.getElementById('set3d').value) || 80;
+  db.settings.cost_hand_hour = Number(document.getElementById('setHand').value) || 200;
+  db.settings.tg_admin_chat_id = document.getElementById('setTgAdmin').value.trim();
+  db.settings.tg_3d_chat_id = document.getElementById('setTg3d').value.trim();
+  db.settings.api_url = document.getElementById('setApiUrl').value.trim();
+  persist();
+  alert('Налаштування збережено!');
+}
+
+async function syncFromGoogle() {
+  const url = (db.settings.api_url || '').trim();
+  if (!url) return alert('Спочатку вставте URL Google Apps Script (.../exec) у полі вище.');
+  try {
+    const res = await fetch(url + '?action=getAll');
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'Помилка синхронізації');
+    alert('Зв\'язок з Entropia_Base успішний!');
+  } catch (e) {
+    alert('Не вдалося з\'єднатися: ' + e.message);
+  }
+}
+
+function exportCSV(type) {
+  const rows = type === 'models' ? db.models : db.materials;
+  if (!rows.length) return;
+  const keys = Object.keys(rows[0]).filter(k => k !== 'bom');
+  const csv = [keys.join(','), ...rows.map(r => keys.map(k => `"${String(r[k]).replace(/"/g,'""')}"`).join(','))].join('\n');
+  downloadBlob(csv, `entropia_${type}.csv`, 'text/csv;charset=utf-8;');
+}
+
+function exportBackupJSON() {
+  downloadBlob(JSON.stringify(db, null, 2), 'entropia_backup.json', 'application/json');
+}
+
+function downloadBlob(content, filename, type) {
+  const blob = new Blob([content], { type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+
+renderAll();
+</script>
+</body>
+</html>
